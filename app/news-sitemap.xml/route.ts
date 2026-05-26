@@ -19,7 +19,7 @@ export async function GET() {
   const publicationName = 'Μελισσουργοί Τζουμέρκων'
   const language = 'el'
 
-  const entries = posts.map(post => {
+  const entries = posts.map((post: (typeof posts)[number]) => {
     const date = (post.publishedAt || post.updatedAt).toISOString()
     const keywords = post.tags.join(',')
     return `
