@@ -26,6 +26,7 @@ Disallow: /favicon.ico
 
 # Sitemap location
 Sitemap: https://melissourgoi.dev/sitemap.xml
+Sitemap: https://melissourgoi.dev/news-sitemap.xml
 
 # Crawl delay for respectful crawling
 Crawl-delay: 1

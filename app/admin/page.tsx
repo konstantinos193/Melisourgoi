@@ -1,31 +1,32 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 import { AdminDashboard } from "@/components/admin/admin-dashboard"
 
 export default function AdminPage() {
+  const { data: session, status } = useSession()
   const router = useRouter()
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Check for admin session
-    const session = localStorage.getItem('admin_session')
+    if (status === "loading") return // Still loading
     
     if (!session) {
       router.push("/admin/login")
-      return
     }
-    
-    setLoading(false)
-  }, [router])
+  }, [session, status, router])
 
-  if (loading) {
+  if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
+  }
+
+  if (!session) {
+    return null // Will redirect
   }
 
   return <AdminDashboard />

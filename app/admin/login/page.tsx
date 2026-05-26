@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { signIn } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -23,18 +24,17 @@ export default function LoginPage() {
     setError('')
 
     try {
-      // Simple demo authentication
-      if (email === 'admin@melissourgoi.dev' && password === 'admin123') {
-        // Store session in localStorage (for demo only)
-        localStorage.setItem('admin_session', JSON.stringify({
-          id: '1',
-          email: 'admin@melissourgoi.dev',
-          name: 'Admin',
-          role: 'ADMIN'
-        }))
-        router.push('/admin')
-      } else {
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      })
+
+      if (result?.error) {
         setError('Λάθος email ή κωδικός')
+      } else {
+        router.push('/admin')
+        router.refresh()
       }
     } catch (err) {
       setError('Κάτι πήγε στραβά')

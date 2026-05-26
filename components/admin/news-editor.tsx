@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -9,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
-import { Save, Eye, X } from 'lucide-react'
+import { Save, Eye, X, Upload, Image as ImageIcon } from 'lucide-react'
 
 interface NewsEditorProps {
   initialData?: any
@@ -18,19 +19,24 @@ interface NewsEditorProps {
 }
 
 export function NewsEditor({ initialData, onSave, onCancel }: NewsEditorProps) {
+  const { data: session } = useSession()
   const [formData, setFormData] = useState({
     title: initialData?.title || '',
     content: initialData?.content || '',
     excerpt: initialData?.excerpt || '',
-    category: initialData?.category || 'ΑΝΑΚΟΙΝΩΣΕΙΣ',
+    category: initialData?.category || 'ANNOUNCEMENTS',
     published: initialData?.published || false,
     featured: initialData?.featured || false,
-    tags: initialData?.tags || []
+    tags: initialData?.tags || [],
+    authorId: initialData?.authorId || session?.user?.id || 'cmnbdzgua00001bhjvxndv1aj',
+    image: initialData?.image || ''
   })
 
   const [newTag, setNewTag] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
 
-  const categories = ['ΕΚΔΗΛΩΣΕΙΣ', 'ΑΝΑΚΟΙΝΩΣΕΙΣ', 'ΔΡΑΣΤΗΡΙΟΤΗΤΕΣ', 'ΝΕΑ']
+  const categories = ['EVENTS', 'ANNOUNCEMENTS', 'ACTIVITIES', 'NEWS']
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,6 +57,44 @@ export function NewsEditor({ initialData, onSave, onCancel }: NewsEditorProps) {
     setFormData(prev => ({
       ...prev,
       tags: prev.tags.filter((tag: string) => tag !== tagToRemove)
+    }))
+  }
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setUploading(true)
+    setUploadError('')
+
+    try {
+      const response = await fetch(`/api/upload?filename=${file.name}`, {
+        method: 'POST',
+        body: file
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error || 'Upload failed')
+      }
+
+      const result = await response.json()
+      setFormData(prev => ({
+        ...prev,
+        image: result.url
+      }))
+    } catch (error) {
+      console.error('Upload error:', error)
+      setUploadError(error instanceof Error ? error.message : 'Failed to upload image')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const removeImage = () => {
+    setFormData(prev => ({
+      ...prev,
+      image: ''
     }))
   }
 
@@ -120,6 +164,60 @@ export function NewsEditor({ initialData, onSave, onCancel }: NewsEditorProps) {
               rows={12}
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Εικόνα Άρθρου</Label>
+            {formData.image ? (
+              <div className="relative">
+                <img
+                  src={formData.image}
+                  alt="Article preview"
+                  className="w-full h-48 object-cover rounded-lg border"
+                />
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="absolute top-2 right-2"
+                  onClick={removeImage}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                <div className="text-center">
+                  <ImageIcon className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">
+                      Κάντε κλικ για να ανεβάσετε εικόνα ή σύρετε αρχείο εδώ
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      JPEG, PNG, GIF, WebP (μέγιστο 5MB)
+                    </p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                    onChange={handleImageUpload}
+                    disabled={uploading}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                </div>
+              </div>
+            )}
+            {uploading && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                Ανέβασμα εικόνας...
+              </div>
+            )}
+            {uploadError && (
+              <div className="text-sm text-destructive">
+                {uploadError}
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">

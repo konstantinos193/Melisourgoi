@@ -8,22 +8,34 @@ import { cn } from "@/lib/utils"
 
 const slides = [
   {
-    image: "/images/hero-1.jpg",
+    image: "/images/hero/hero-1.jpg",
     title: "Μελισσουργοί",
     subtitle: "Τζουμέρκα • Νομός Άρτας",
     description: "Ένα ορεινό χωριό στις πλαγιές των Τζουμέρκων, σε υψόμετρο 870 μέτρων",
   },
   {
-    image: "/images/hero-2.jpg",
-    title: "Ιστορία & Παράδοση",
-    subtitle: "Εκκλησίες • Μοναστήρια",
-    description: "Ανακαλύψτε τα αρχιτεκτονικά αριστουργήματα και την πλούσια κληρονομιά μας",
+    image: "/images/hero/hero-6.jpg",
+    title: "Η Πλατεία μας",
+    subtitle: "Παράδοση • Αρχιτεκτονική",
+    description: "Η πλακόστρωτη πλατεία με τα πλατάνια και τις βρύσες, καρδιά του χωριού",
   },
   {
-    image: "/images/hero-3.jpg",
+    image: "/images/hero/hero-7.jpg",
+    title: "Οι Βρύσες",
+    subtitle: "Νερό • Φύση • Ζωή",
+    description: "Πολλές βρύσες με τρεχούμενο νερό μέσα στο χωριό και αρκετά ρέματα γύρω του",
+  },
+  {
+    image: "/images/hero/hero-3.jpg",
     title: "Φυσική Ομορφιά",
     subtitle: "Βουνά • Φύση • Περιπέτεια",
-    description: "Εξερευνήστε τα μαγευτικά τοπία των Τζουμέρκων",
+    description: "Ανάμεσα στα Τζουμέρκα και την Πίνδο, με την Κακαρδίτσα στα 2.429 μέτρα",
+  },
+  {
+    image: "/images/hero/hero-11.jpg",
+    title: "Χειμωνιάτικη Μαγεία",
+    subtitle: "Χιόνι • Βουνό • Γαλήνη",
+    description: "Οι Μελισσουργοί χιονισμένοι — ένα τοπίο βγαλμένο από παραμύθι",
   },
 ]
 

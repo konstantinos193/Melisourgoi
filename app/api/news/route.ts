@@ -1,20 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { query } from '@/lib/db'
+import { prisma } from '@/lib/prisma'
+import { slugify } from '@/lib/utils'
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const published = searchParams.get('published')
     
-    let sql = 'SELECT * FROM news_posts ORDER BY date DESC'
-    const params: any[] = []
+    const where = published === 'true' ? { published: true } : {}
     
-    if (published === 'true') {
-      sql = 'SELECT * FROM news_posts WHERE published = true ORDER BY date DESC'
-    }
+    const posts = await prisma.post.findMany({
+      where,
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    })
     
-    const result = await query(sql, params)
-    return NextResponse.json(result.rows)
+    return NextResponse.json(posts)
   } catch (error) {
     console.error('Database error:', error)
     return NextResponse.json({ error: 'Failed to fetch news posts' }, { status: 500 })
@@ -24,14 +33,40 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { title, content, category, author, image } = body
+    const { title, content, excerpt, category, tags, published, featured, authorId, image } = body
     
-    const result = await query(
-      'INSERT INTO news_posts (title, content, category, author, image) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-      [title, content, category, author, image]
-    )
+    if (!title || !content || !category || !authorId) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
     
-    return NextResponse.json(result.rows[0])
+    const slug = slugify(title)
+    
+    const post = await prisma.post.create({
+      data: {
+        title,
+        slug,
+        content,
+        excerpt,
+        category,
+        tags: tags || [],
+        published: published || false,
+        featured: featured || false,
+        publishedAt: published ? new Date() : null,
+        authorId,
+        image
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    })
+    
+    return NextResponse.json(post)
   } catch (error) {
     console.error('Database error:', error)
     return NextResponse.json({ error: 'Failed to create news post' }, { status: 500 })
@@ -43,20 +78,33 @@ export async function PUT(request: NextRequest) {
     const body = await request.json()
     const { id, ...updateData } = body
     
-    const fields = Object.keys(updateData)
-    const values = Object.values(updateData)
-    const setClause = fields.map((field, index) => `${field} = $${index + 2}`).join(', ')
-    
-    const result = await query(
-      `UPDATE news_posts SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING *`,
-      [id, ...values]
-    )
-    
-    if (result.rows.length === 0) {
-      return NextResponse.json({ error: 'News post not found' }, { status: 404 })
+    if (!id) {
+      return NextResponse.json({ error: 'Post ID required' }, { status: 400 })
     }
     
-    return NextResponse.json(result.rows[0])
+    if (updateData.title) {
+      updateData.slug = slugify(updateData.title)
+    }
+    
+    if (updateData.published && !updateData.publishedAt) {
+      updateData.publishedAt = new Date()
+    }
+    
+    const post = await prisma.post.update({
+      where: { id },
+      data: updateData,
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    })
+    
+    return NextResponse.json(post)
   } catch (error) {
     console.error('Database error:', error)
     return NextResponse.json({ error: 'Failed to update news post' }, { status: 500 })
@@ -72,11 +120,9 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'News post ID required' }, { status: 400 })
     }
     
-    const result = await query('DELETE FROM news_posts WHERE id = $1 RETURNING *', [id])
-    
-    if (result.rows.length === 0) {
-      return NextResponse.json({ error: 'News post not found' }, { status: 404 })
-    }
+    await prisma.post.delete({
+      where: { id }
+    })
     
     return NextResponse.json({ success: true })
   } catch (error) {

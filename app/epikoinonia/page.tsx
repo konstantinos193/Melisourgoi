@@ -14,17 +14,34 @@ const contactInfo = [
   {
     icon: MapPin,
     title: "Διεύθυνση",
-    details: ["Μελισσουργοί", "Τ.Κ. 47044, Νομός Άρτας", "Ήπειρος, Ελλάδα"],
+    details: ["Κουμουνδούρου 9, Άρτα, 47132"],
   },
   {
     icon: Phone,
     title: "Τηλέφωνο",
-    details: ["PLACEHOLDER", "PLACEHOLDER"],
+    details: ["6974311824", "6983642181"],
   },
   {
     icon: Mail,
     title: "Email",
-    details: ["PLACEHOLDER", "PLACEHOLDER"],
+    details: ["aimarkos@melissourgoi.gr"],
+  },
+  {
+    icon: MapPin,
+    title: "Facebook",
+    details: [
+      <a 
+        href="https://www.facebook.com/profile.php?id=100079783723061" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="text-primary hover:underline flex items-center gap-2"
+      >
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        Βρείτε μας στο Facebook
+      </a>
+    ],
   },
   {
     icon: Clock,
@@ -75,7 +92,7 @@ export default function ContactPage() {
                     </CardHeader>
                     <CardContent>
                       {info.details.map((detail, i) => (
-                        <p key={i} className="text-muted-foreground text-sm">
+                        <p key={i} className="text-muted-foreground text-base">
                           {detail}
                         </p>
                       ))}
@@ -104,7 +121,7 @@ export default function ContactPage() {
           </h2>
           <div className="relative aspect-[16/9] md:aspect-[21/9] rounded-xl overflow-hidden shadow-lg">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12345.67890!2d21.1234!3d39.4567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMznCsDI3JzI0LjEiTiAyMcKwMDcnMjQuNCJF!5e0!3m2!1sel!2sgr!4v1234567890"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12345.67890!2d21.14759!3d39.50805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMznCsDMwJzI5LjAiTiAyMcKwMDgnNDMuMyJF!5e0!3m2!1sel!2sgr!4v1234567890"
               width="100%"
               height="100%"
               style={{ border: 0 }}

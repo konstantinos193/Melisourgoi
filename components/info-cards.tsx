@@ -1,6 +1,6 @@
 "use client"
 
-import { MapPin, Phone, Mail, Facebook } from "lucide-react"
+import { MapPin, Phone, Mail, Share2 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { WeatherWidget } from "@/components/weather-widget"
@@ -67,7 +67,7 @@ export function InfoCards() {
           <Card className="bg-card hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-foreground">
-                <Facebook className="w-5 h-5 text-primary" />
+                <Share2 className="w-5 h-5 text-primary" />
                 Social Media
               </CardTitle>
             </CardHeader>
@@ -82,7 +82,7 @@ export function InfoCards() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2"
                 >
-                  <Facebook className="w-4 h-4" />
+                  <Share2 className="w-4 h-4" />
                   Facebook
                 </a>
               </Button>

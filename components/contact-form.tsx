@@ -66,7 +66,7 @@ export function ContactForm() {
                 id="email"
                 name="email"
                 type="email"
-                placeholder="your@email.com"
+                placeholder="Το email σας"
                 required
               />
             </div>
@@ -79,7 +79,7 @@ export function ContactForm() {
                 id="phone"
                 name="phone"
                 type="tel"
-                placeholder="PLACEHOLDER"
+                placeholder="Ο αριθμός τηλεφώνου σας"
               />
             </div>
             <div className="space-y-2">

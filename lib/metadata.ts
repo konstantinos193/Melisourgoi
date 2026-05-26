@@ -7,6 +7,11 @@ export interface PageMetadata {
   canonical?: string
   ogImage?: string
   structuredData?: Record<string, any>
+  author?: string
+  publishedTime?: string
+  modifiedTime?: string
+  section?: string
+  tags?: string[]
 }
 
 const baseUrl = 'https://melissourgoi.dev'
@@ -16,37 +21,40 @@ export function createMetadata(page: PageMetadata): Metadata {
     title: page.title,
     description: page.description,
     keywords: page.keywords,
+    authors: page.author ? [{ name: page.author }] : undefined,
     alternates: {
-      canonical: page.canonical || `${baseUrl}${page.canonical || ''}`,
-      languages: {
-        'el-GR': `${baseUrl}${page.canonical || ''}`,
-        'en': `${baseUrl}${page.canonical || ''}/en`,
-      }
+      canonical: page.canonical ? `${baseUrl}${page.canonical}` : baseUrl,
     },
     openGraph: {
       title: page.title,
       description: page.description,
-      url: page.canonical || `${baseUrl}${page.canonical || ''}`,
+      url: page.canonical ? `${baseUrl}${page.canonical}` : baseUrl,
       siteName: 'Μελισσουργοί Τζουμέρκων',
       locale: 'el_GR',
-      type: 'website',
+      type: page.section ? 'article' : 'website',
       images: page.ogImage ? [{
         url: page.ogImage,
         width: 1200,
         height: 630,
         alt: page.title,
       }] : [{
-        url: `${baseUrl}/og-image.jpg`,
+        url: `${baseUrl}/images/hero/hero-1.jpg`,
         width: 1200,
         height: 630,
         alt: page.title,
-      }]
+      }],
+      ...(page.section && { article: {
+        section: page.section,
+        publishedTime: page.publishedTime,
+        modifiedTime: page.modifiedTime,
+        ...(page.tags && { tags: page.tags }),
+      }}),
     },
     twitter: {
       card: 'summary_large_image',
       title: page.title,
       description: page.description,
-      images: page.ogImage ? [page.ogImage] : [`${baseUrl}/og-image.jpg`],
+      images: page.ogImage ? [page.ogImage] : [`${baseUrl}/images/hero/hero-1.jpg`],
     },
     robots: {
       index: true,
@@ -59,10 +67,7 @@ export function createMetadata(page: PageMetadata): Metadata {
         'max-snippet': -1,
       },
     },
-    verification: {
-      google: 'PLACEHOLDER', // Add actual verification
-      yandex: 'PLACEHOLDER', // Add if needed
-    }
+    verification: {}
   }
 }
 
@@ -80,9 +85,27 @@ export const pageMetadata: Record<string, PageMetadata> = {
   },
   nea: {
     title: 'Νέα & Ανακοινώσεις | Μελισσουργοί Τζουμέρκων',
-    description: 'Τελευταία νέα, ανακοινώσεις και εκδηλώσεις από το χωριό Μελισσουργοί Τζουμέρκων.',
-    keywords: ['νέα', 'ανακοινώσεις', 'εκδηλώσεις', 'Μελισσουργοί', 'Τζουμέρκα'],
-    canonical: '/nea'
+    description: 'Τελευταία νέα, ανακοινώσεις και εκδηλώσεις από το χωριό Μελισσουργοί Τζουμέρκων. Μείνετε ενημερωμένοι για όλα τα σημαντικά γεγονότα της περιοχής.',
+    keywords: ['νέα', 'ανακοινώσεις', 'εκδηλώσεις', 'Μελισσουργοί', 'Τζουμέρκα', 'Άρτα', 'τοπικά νέα'],
+    canonical: '/nea',
+    author: 'Μελισσουργοί Τζουμέρκων',
+    section: 'Ανακοινώσεις',
+    tags: ['νέα', 'ανακοινώσεις', 'εκδηλώσεις', 'κοινότητα'],
+    structuredData: {
+      '@type': 'NewsArticle',
+      'headline': 'Νέα & Ανακοινώσεις από τους Μελισσουργούς Τζουμέρκων',
+      'datePublished': new Date().toISOString(),
+      'dateModified': new Date().toISOString(),
+      'author': {
+        '@type': 'Organization',
+        'name': 'Μελισσουργοί Τζουμέρκων'
+      },
+      'publisher': {
+        '@type': 'Organization',
+        
+        'name': 'Μελισσουργοί Τζουμέρκων'
+      }
+    }
   },
   axiotheata: {
     title: 'Αξιοθέατα Μελισσουργών | Τζουμέρκα Άρτας',

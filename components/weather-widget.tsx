@@ -40,22 +40,95 @@ const weatherDescriptions = {
 }
 
 export function WeatherWidget() {
-  const [weather, setWeather] = useState<WeatherData>(mockWeatherData)
+  const [weather, setWeather] = useState<WeatherData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Simulate API call
-    const timer = setTimeout(() => {
-      setWeather(mockWeatherData)
-      setLoading(false)
-    }, 1000)
+    const fetchWeather = async () => {
+      try {
+        // Using Open-Meteo API (free, no API key required)
+        // Coordinates for Melissourgoi, Arta region (approximate)
+        const lat = 39.5
+        const lon = 21.0
+        
+        const response = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=relativehumidity_2m,windspeed_10m`
+        )
+        
+        if (!response.ok) throw new Error('Failed to fetch weather')
+        
+        const data = await response.json()
+        
+        const weatherData: WeatherData = {
+          temperature: Math.round(data.current_weather.temperature),
+          description: getWeatherDescription(data.current_weather.weathercode),
+          humidity: data.hourly.relativehumidity_2m[0],
+          windSpeed: Math.round(data.hourly.windspeed_10m[0]),
+          icon: getWeatherIcon(data.current_weather.weathercode),
+          location: "Μελισσουργοί, Άρτα"
+        }
+        
+        setWeather(weatherData)
+      } catch (err) {
+        console.error('Weather error:', err)
+        setError('Unable to load weather data')
+        // Set fallback data
+        setWeather(mockWeatherData)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-    return () => clearTimeout(timer)
+    fetchWeather()
+    
+    // Refresh weather every 10 minutes
+    const interval = setInterval(fetchWeather, 10 * 60 * 1000)
+    return () => clearInterval(interval)
   }, [])
 
-  const WeatherIcon = weatherIcons[weather.icon as keyof typeof weatherIcons] || weatherIcons.default
+  function getWeatherDescription(code: number): string {
+    const descriptions: { [key: number]: string } = {
+      0: "Αίθριος",
+      1: "Λίγα σύννεφα", 
+      2: "Μερικά σύννεφα",
+      3: "Πολλά σύννεφα",
+      45: "Ομίχλη",
+      48: "Ομίχλη με παγοκρυστάλλους",
+      51: "Απαλή ψιλή βροχή",
+      53: "Μέτρια ψιλή βροχή",
+      55: "Πυκνή ψιλή βροχή",
+      56: "Απαλή παγωμένη βροχή",
+      57: "Μέτρια παγωμένη βροχή",
+      61: "Απαλή βροχή",
+      63: "Μέτρια βροχή",
+      65: "Πυκνή βροχή",
+      66: "Απαλή χιονόνερο",
+      67: "Μέτριο χιονόνερο",
+      71: "Απαλή χιονόπτωση",
+      73: "Μέτρια χιονόπτωση",
+      75: "Πυκνή χιονόπτωση",
+      80: "Απαλή καταιγίδα",
+      81: "Μέτρια καταιγίδα",
+      82: "Πυκνή καταιγίδα",
+      95: "Απαλή καταιγίδα με χαλάζι",
+      96: "Μέτρια καταιγίδα με χαλάζι",
+      99: "Πυκνή καταιγίδα με χαλάζι"
+    }
+    return descriptions[code] || "Αίθριος"
+  }
 
-  if (loading) {
+  function getWeatherIcon(code: number): string {
+    if (code === 0) return "clear"
+    if (code >= 1 && code <= 3) return "clouds"
+    if (code >= 45 && code <= 48) return "clouds"
+    if (code >= 51 && code <= 67) return "rain"
+    if (code >= 71 && code <= 75) return "snow"
+    if (code >= 80 && code <= 99) return "rain"
+    return "clear"
+  }
+
+  if (loading || !weather) {
     return (
       <Card className="w-full">
         <CardHeader className="pb-2">
@@ -70,6 +143,8 @@ export function WeatherWidget() {
       </Card>
     )
   }
+
+  const WeatherIcon = weatherIcons[weather.icon as keyof typeof weatherIcons] || weatherIcons.default
 
   return (
     <Card className="w-full">
