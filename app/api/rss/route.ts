@@ -43,7 +43,7 @@ export async function GET() {
       <width>144</width>
       <height>144</height>
     </image>
-    ${posts.map(post => `
+    ${posts.map((post: (typeof posts)[number]) => `
     <item>
       <title><![CDATA[${post.title}]]></title>
       <description><![CDATA[${post.excerpt || 'Διαβάστε περισσότερα...'}]]></description>

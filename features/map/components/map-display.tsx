@@ -33,7 +33,7 @@ export function MapDisplay({ mapUrl, selectedPOI }: MapDisplayProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10">
-                  <selectedPOI.icon className="w-6 h-6 text-primary" />
+                  <Navigation className="w-6 h-6 text-primary" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-foreground">{selectedPOI.name}</h3>
